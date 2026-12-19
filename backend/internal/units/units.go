@@ -96,7 +96,7 @@ func Convert(amount float64, from, to Unit) (float64, error) {
 		return 0, errors.New("converting to and/or from an unknown category")
 	}
 
-	if amount < 0 {
+	if amount < 0 && categoryFrom != Temperature {
 		return 0, errors.New("amount can't be a negative value")
 	}
 
@@ -119,6 +119,19 @@ func Convert(amount float64, from, to Unit) (float64, error) {
 		}
 
 		return (milliliterConversion[from] * amount) / milliliterConversion[to], nil
+
+	case Temperature:
+
+		switch from {
+		case to:
+			return amount, nil
+		case Celsius:
+			return (amount * 9 / 5) + 32, nil
+		case Fahrenheit:
+			return (amount - 32) * 5 / 9, nil
+		default:
+			return 0, fmt.Errorf("cannot convert %v to %v", from, to)
+		}
 
 	default:
 		return 0, fmt.Errorf("cannot convert %v to %v", from, to)
