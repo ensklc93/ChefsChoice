@@ -25,6 +25,10 @@ func TestConvert(t *testing.T) {
 		{"tsp_to_tbsp", 3, Teaspoon, Tablespoon, 1},
 		{"l_to_cup", 1.5, Liter, Cup, 6.25},
 		{"g_to_g", 7, Gram, Gram, 7},
+		{"c_to_f", 180, Celsius, Fahrenheit, 356},
+		{"c_to_c", 180, Celsius, Celsius, 180},
+		{"f_to_c", 350, Fahrenheit, Celsius, 176.66666666666666},
+		{"minusC_to_f", -10, Celsius, Fahrenheit, 14},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -53,6 +57,7 @@ func TestConvertErrors(t *testing.T) {
 		{"negative_amount", -1, Gram, Kilogram},
 		{"convert_from_unknown_unit", 1, UnitUnknown, Gram},
 		{"convert_to_unknown_unit", 1, Kilogram, UnitUnknown},
+		{"c_to_g", 100, Celsius, Gram},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
