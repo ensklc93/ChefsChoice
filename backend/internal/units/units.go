@@ -97,7 +97,7 @@ func Convert(amount float64, from, to Unit) (float64, error) {
 	}
 
 	if amount < 0 && categoryFrom != Temperature {
-		return 0, errors.New("amount can't be a negative value")
+		return 0, errors.New("amount can't be a negative value for mass and volume conversion")
 	}
 
 	switch categoryFrom {
