@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"strconv"
@@ -9,62 +10,63 @@ import (
 )
 
 func main() {
+	err := run(os.Args)
 
-	const usage = "usage: units convert <amount> <from> <to> | units list"
-
-	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, usage)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+}
 
-	switch os.Args[1] {
+func run(args []string) error {
+	const usage = "usage: units convert <amount> <from> <to> | units list"
+
+	if len(args) < 2 {
+		return errors.New(usage)
+	}
+
+	switch args[1] {
 	case "convert":
 
-		if len(os.Args) != 5 {
-			fmt.Fprintln(os.Stderr, usage)
-			os.Exit(1)
+		if len(args) != 5 {
+			return errors.New(usage)
 		}
 
-		amount, err := strconv.ParseFloat(os.Args[2], 64)
+		amount, err := strconv.ParseFloat(args[2], 64)
 
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "error: invalid amount %q\n", os.Args[2])
-			os.Exit(1)
+			return fmt.Errorf("error: invalid amount %q", args[2])
 		}
 
-		from, err := units.ParseUnit(os.Args[3])
+		from, err := units.ParseUnit(args[3])
 
 		if err != nil {
-			fmt.Fprintln(os.Stderr, "error:", err)
-			os.Exit(1)
+			return fmt.Errorf("error: %s", err)
 		}
-		to, err := units.ParseUnit(os.Args[4])
+		to, err := units.ParseUnit(args[4])
 
 		if err != nil {
-			fmt.Fprintln(os.Stderr, "error:", err)
-			os.Exit(1)
+			return fmt.Errorf("error: %s", err)
 		}
 
 		result, err := units.Convert(amount, from, to)
 
 		if err != nil {
-			fmt.Fprintln(os.Stderr, "error:", err)
-			os.Exit(1)
+			return fmt.Errorf("error: %s", err)
 		}
 
 		fmt.Printf("%.2f %s = %.2f %s\n", amount, from, result, to)
 
 	case "list":
-		if len(os.Args) != 2 {
-			fmt.Fprintln(os.Stderr, usage)
-			os.Exit(1)
+		if len(args) != 2 {
+			return errors.New(usage)
 		}
+
 		fmt.Println("mass:          g kg")
 		fmt.Println("volume:        ml l tsp tbsp cup")
 		fmt.Println("temperature:   c f")
 	default:
-		fmt.Fprintln(os.Stderr, usage)
-		os.Exit(1)
+		return errors.New(usage)
 	}
-
+	return nil
 }
